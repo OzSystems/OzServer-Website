@@ -328,7 +328,7 @@
                     <nav class="oz-tabs">
                         <button data-tab="details" class="active">Details</button>
                         <button data-tab="messages" @if (! $messagingEnabled) hidden @endif>Messages<span class="count" id="reply-count" title="New replies" hidden></span></button>
-                        <button data-tab="tas" @if (! $messagingEnabled) hidden @endif title="Tracked flights flying a different TAS from their flight plan">TAS<span class="count" id="tas-count" title="Out by more than 2 minutes" hidden></span></button>
+                        <button data-tab="tas" @if (! $messagingEnabled) hidden @endif title="Tracked flights flying a different TAS from their flight plan">TAS<span class="count" id="tas-count" title="More than 2 minutes out at two waypoints" hidden></span></button>
                         <button data-tab="divisions" @if (! $messagingEnabled) hidden @endif>Divisions</button>
                         <button data-tab="traffic" @if (! $messagingEnabled) hidden @endif title="How much each part of the OzServer API is used">Traffic</button>
                     </nav>
@@ -385,7 +385,7 @@
                         <div id="sent"><div class="oz-empty">Loading…</div></div>
                     </div>
                     <div class="oz-tab-body" data-body="tas" hidden>
-                        <div class="oz-hint oz-tas-note">Every flight a plugin user is tracking. Each leg between waypoints is timed against vatSys's estimate from the filed TAS, while the aircraft is within 4,000 ft of its RFL, on its route and not vectored. Out by more than <b>2 minutes</b>, early or late, are listed first.</div>
+                        <div class="oz-hint oz-tas-note">Every flight a plugin user is tracking. Each leg between waypoints is timed against vatSys's estimate from the filed TAS, while the aircraft is within 4,000 ft of its RFL, on its route and not vectored, holding or given a direct. More than <b>2 minutes</b> early or late at <b>two waypoints</b> are listed first.</div>
                         <div id="tas"><div class="oz-empty">Loading…</div></div>
                     </div>
                     <div class="oz-tab-body" data-body="divisions" hidden>
@@ -1047,6 +1047,7 @@
             const TAS_STATUS = {
                 monitoring: 'monitoring', waiting: 'waiting for its next waypoint',
                 level: 'not counted: more than 4,000 ft from RFL', vectored: 'not counted: vectored', off_route: 'not counted: off its route',
+                direct: 'not counted: given a direct', holding: 'not counted: holding',
             };
             // Seconds as "13s late" or "2m 05s early".
             const tasDelta = s => {
@@ -1058,7 +1059,7 @@
             const fl = ft => (ft || ft === 0) ? 'FL' + String(Math.round(ft / 100)).padStart(3, '0') : '-';
 
             // For a flight running early or late: the TAS that would have had vatSys's estimate right
-            // on the leg it is furthest out on (the API works it out, to the nearest 10 kt). Not shown
+            // on the last leg timed (the API works it out, to the nearest 10 kt, once the TAS looks wrong). Not shown
             // under 30 s out, or when it rounds to what is filed.
             function recommendation(f) {
                 if (!f.recommended_tas || f.delta_seconds === null || f.delta_seconds === undefined || Math.abs(f.delta_seconds) < 30) return '';
