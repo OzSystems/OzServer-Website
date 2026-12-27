@@ -107,6 +107,9 @@
 
             .pitch { margin-block: auto; padding-block: 32px 44px; max-width: min(540px, 38vw); pointer-events: none; }
             .pitch > * { pointer-events: auto; }
+            .hero-mark { width: clamp(104px, 9vw, 148px); margin-bottom: clamp(22px, 2.2vw, 34px); }
+            /* The ring stops 2 units short of its 32-unit box: moved over to line up with the words. */
+            .hero-mark svg { display: block; width: 100%; height: auto; margin-left: -6.25%; overflow: visible; }
             .pitch h1 { font-size: clamp(40px, 4.6vw, 72px); line-height: 1; letter-spacing: -.038em; }
             .pitch p { margin-top: 22px; font-size: clamp(17px, 1.3vw, 19px); line-height: 1.5; color: #C3CBDD; max-width: 29em; }
             .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
@@ -250,6 +253,7 @@
                 .hero-inner { min-height: 0; order: 1; }
                 .chart-box { position: relative; right: auto; width: 100%; max-width: 760px; margin: 0 auto; aspect-ratio: 850 / 760; order: 2; }
                 .pitch { padding-block: 20px 28px; max-width: 34em; }
+                .hero-mark { width: 84px; margin-bottom: 20px; }
                 .pitch h1 { font-size: clamp(38px, 8vw, 60px); }
                 .rail-inner { gap: 12px 28px; }
                 .live { flex-basis: 100%; }
@@ -324,6 +328,7 @@
                     </nav>
 
                     <div class="pitch">
+                        <div class="hero-mark" aria-hidden="true">@include('partials.mark')</div>
                         <h1>Every sector, accounted for.</h1>
                         <p>OzServer keeps one live record of who is working which sector across VATSIM Australia. Sectors, aircraft and arrival sequences move between controllers inside vatSys.</p>
                         <div class="cta">
