@@ -162,6 +162,26 @@ class ConsoleController extends Controller
         return $this->forward(fn (PendingRequest $api) => $api->get('/api/v1/admin/traffic', ['hours' => (int) ($data['hours'] ?? 24)]));
     }
 
+    // Sessions: recorded controller connections, by time, position and controller (the API's
+    // routes/session-search.ts).
+    public function sessions(Request $request): JsonResponse
+    {
+        $this->ensureConsoleToken($request, self::VIEW);
+
+        $data = $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', ...($request->filled('from') ? ['after_or_equal:from'] : [])],
+            'position' => ['nullable', 'string', 'max:64'],
+            'who' => ['nullable', 'string', 'max:64'],
+            'region' => ['nullable', 'in:australia,new-zealand,mexico'],
+            'type' => ['nullable', 'in:DEL/GND/TWR,APP/DEP,ENR,FMP'],
+            'plugin' => ['nullable', 'in:yes,no'],
+            'offset' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+        ], ['to.after_or_equal' => 'The end time must be after the start time.']);
+
+        return $this->forward(fn (PendingRequest $api) => $api->get('/api/v1/admin/sessions', array_filter($data, 'filled')));
+    }
+
     // Divisions: each one's code, which its public stats are served under (api.ozserver.org/stats/{code}).
     public function divisions(Request $request): JsonResponse
     {
