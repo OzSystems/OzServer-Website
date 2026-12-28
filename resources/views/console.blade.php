@@ -90,6 +90,18 @@
             .oz-traffic .n { padding-left: 10px; text-align: right; white-space: nowrap; font-family: var(--mono); font-size: 12px; }
             .oz-traffic tr.head-row td { padding: 2px; border: 0; color: var(--muted); font-size: 11px; cursor: default; }
             .oz-traffic tbody tr:hover td { background: rgba(255, 255, 255, 0.04); }
+            .oz-find { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+            .oz-find label { display: grid; gap: 3px; min-width: 0; color: var(--muted); font-size: 11.5px; }
+            .oz-find .oz-input { width: 100%; min-width: 0; color: var(--text); font-size: 12.5px; color-scheme: dark; }
+            .oz-find .quick, .oz-find .go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+            .oz-find .quick .oz-btn { padding: 3px 9px; font-size: 11.5px; }
+            .oz-find .go .primary { flex: 1; }
+            .oz-session { padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 6px; display: grid; gap: 3px; font-size: 12.5px; }
+            .oz-session .top { display: flex; align-items: baseline; gap: 6px; }
+            .oz-session .cs { font-family: var(--mono); font-weight: 600; font-size: 13.5px; }
+            .oz-session .length { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+            .oz-session .when { font-family: var(--mono); font-size: 12px; }
+            .oz-session .sub { color: var(--muted); }
             .oz-division { display: grid; gap: 8px; padding: 12px 2px; border-bottom: 1px solid var(--line); }
             .oz-division .head { display: flex; align-items: baseline; gap: 8px; }
             .oz-division .row { display: flex; gap: 8px; }
@@ -197,8 +209,8 @@
             /* ---------- right: details / messages ---------- */
             .oz-tabs { display: flex; border-bottom: 1px solid var(--line); }
             .oz-tabs button {
-                flex: 1; background: none; border: 0; padding: 11px 4px; cursor: pointer; color: var(--muted);
-                font-size: 12.5px; font-weight: 500; border-bottom: 2px solid transparent;
+                flex: 1 1 auto; background: none; border: 0; padding: 11px 3px; cursor: pointer; color: var(--muted);
+                font-size: 12px; font-weight: 500; border-bottom: 2px solid transparent;
             }
             .oz-tabs button.active { color: var(--text); border-bottom-color: var(--text); }
             .oz-tab-body { flex: 1; overflow-y: auto; padding: 10px 12px 14px; }
@@ -329,6 +341,7 @@
                         <button data-tab="details" class="active">Details</button>
                         <button data-tab="messages" @if (! $messagingEnabled) hidden @endif>Messages<span class="count" id="reply-count" title="New replies" hidden></span></button>
                         <button data-tab="tas" @if (! $messagingEnabled) hidden @endif title="Tracked flights flying a different TAS from their flight plan">TAS<span class="count" id="tas-count" title="More than 2 minutes out at two waypoints" hidden></span></button>
+                        <button data-tab="sessions" @if (! $messagingEnabled) hidden @endif title="Find past controller connections by time, position or controller">Sessions</button>
                         <button data-tab="divisions" @if (! $messagingEnabled) hidden @endif>Divisions</button>
                         <button data-tab="traffic" @if (! $messagingEnabled) hidden @endif title="How much each part of the OzServer API is used">Traffic</button>
                     </nav>
@@ -387,6 +400,39 @@
                     <div class="oz-tab-body" data-body="tas" hidden>
                         <div class="oz-hint oz-tas-note">Every flight a plugin user is tracking. Each leg between waypoints is timed against vatSys's estimate from the filed TAS, while the aircraft is within 4,000 ft of its RFL, on its route and not vectored, holding or given a direct. More than <b>2 minutes</b> early or late at <b>two waypoints</b> are listed first.</div>
                         <div id="tas"><div class="oz-empty">Loading…</div></div>
+                    </div>
+                    <div class="oz-tab-body" data-body="sessions" hidden>
+                        <div class="oz-hint">Every connection on live VATSIM, plugin or not. Finds anyone who was on at some point in the period. Times are zulu, and the region at the top applies.</div>
+                        <form class="oz-find" id="find" autocomplete="off">
+                            <label>From (z)<input class="oz-input" type="datetime-local" name="from"></label>
+                            <label>To (z)<input class="oz-input" type="datetime-local" name="to"></label>
+                            <div class="quick">
+                                <button type="button" class="oz-btn" data-hours="24">Last 24 hours</button>
+                                <button type="button" class="oz-btn" data-hours="168">Last 7 days</button>
+                                <button type="button" class="oz-btn" data-hours="">Any time</button>
+                            </div>
+                            <label>Position<input class="oz-input" name="position" maxlength="64" placeholder="GUN, SY_APP, _TWR" title="Part of a callsign, or a sector they held: GUN also finds whoever was extending over GUN"></label>
+                            <label>Controller<input class="oz-input" name="who" maxlength="64" placeholder="CID or name"></label>
+                            <label>Type<select class="oz-input" name="type">
+                                <option value="">Any</option>
+                                <option value="ENR">Enroute (CTR, FSS)</option>
+                                <option value="APP/DEP">Approach (APP, DEP)</option>
+                                <option value="DEL/GND/TWR">Tower (TWR, GND, DEL)</option>
+                                <option value="FMP">Flow (FMP)</option>
+                            </select></label>
+                            <label>Plugin<select class="oz-input" name="plugin">
+                                <option value="">With or without</option>
+                                <option value="yes">Ran OzServer</option>
+                                <option value="no">No plugin</option>
+                            </select></label>
+                            <div class="go">
+                                <button type="submit" class="oz-btn primary">Search</button>
+                                <button type="button" class="oz-btn" id="find-clear">Clear</button>
+                            </div>
+                        </form>
+                        <div class="oz-section-title" id="find-total"></div>
+                        <div id="sessions"></div>
+                        <button type="button" class="oz-btn" id="find-more" style="width:100%" hidden>Show more</button>
                     </div>
                     <div class="oz-tab-body" data-body="divisions" hidden>
                         <div class="oz-hint">Each division's stats are public at <b>api.ozserver.org/stats/{code}</b>.@if ($canEditDivisions) A new code takes effect at once, and the old address stops working.@else You can see the codes, but not change them.@endif</div>
@@ -1036,6 +1082,7 @@
                 for (const body of document.querySelectorAll('.oz-right [data-body]')) body.hidden = body.dataset.body !== name;
                 if (name === 'messages' && onMessagesShown) onMessagesShown();
                 if (name === 'divisions') loadDivisions();
+                if (name === 'sessions' && !sessionSearch) findSessions();
                 if (name === 'tas') loadTas();
                 if (name === 'traffic') loadTraffic();
             }
@@ -1155,6 +1202,93 @@
             }
             document.getElementById('traffic-hours').addEventListener('change', loadTraffic);
             setInterval(() => { if (!document.hidden && !document.querySelector('[data-body="traffic"]').hidden) loadTraffic(); }, 60000);
+
+            // ---------------------------------------------------------------------------------
+            // Sessions: past controller connections, searched. Read only when asked: on Search, on a
+            // quick period, and when the tab is first opened (the last 24 hours).
+            // ---------------------------------------------------------------------------------
+            const findForm = document.getElementById('find');
+            // Zulu in and out: a datetime-local holds no time zone, and is read as UTC.
+            const zuluInput = date => date.toISOString().slice(0, 16);
+            const spanText = minutes => minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`;
+
+            function setPeriod(hours) {
+                findForm.elements.from.value = hours ? zuluInput(new Date(Date.now() - hours * 3600000)) : '';
+                findForm.elements.to.value = '';
+            }
+
+            function sessionNode(s) {
+                const [from, to] = [stamp(s.logon_at), stamp(s.last_seen_at)];
+                // The day is not said twice for a connection that ended on the day it began.
+                const until = s.online ? 'now' : from.slice(0, 10) === to.slice(0, 10) ? to.slice(11) : to;
+                const did = [
+                    s.tags_controlled ? `${s.tags_controlled} tags, ${s.peak_tags} at most` : '',
+                    s.handoffs_in || s.handoffs_out ? `handoffs ${s.handoffs_in} in, ${s.handoffs_out} out` : '',
+                ].filter(Boolean).join(' · ');
+                return `
+                    <div class="oz-session">
+                        <div class="top">
+                            <span class="cs">${esc(s.callsign)}</span>
+                            ${s.online ? '<span class="oz-badge good">online</span>' : ''}
+                            ${s.plugin ? '<span class="oz-badge accent">plugin</span>' : ''}
+                            <span class="length">${esc(spanText(s.minutes))}</span>
+                        </div>
+                        <div class="when">${esc(from)} – ${esc(until)}</div>
+                        <div class="sub">${s.name ? `${esc(s.name)} · ` : ''}${esc(s.cid)}</div>
+                        ${s.sectors.length ? `<div>${s.sectors.map(name => `<span class="oz-chip">${esc(name)}</span>`).join('')}</div>` : ''}
+                        ${did ? `<div class="sub">${esc(did)}</div>` : ''}
+                    </div>`;
+            }
+
+            // The search on screen: what was asked, and how many are shown. "Show more" goes on with
+            // it whatever has been typed since.
+            let sessionSearch = null;
+            async function findSessions(more = false) {
+                const search = more ? sessionSearch : { query: new URLSearchParams(), shown: 0 };
+                if (!more) {
+                    for (const [name, value] of new FormData(findForm)) {
+                        const given = value.trim();
+                        // To the end of the minute chosen.
+                        if (given) search.query.set(name, name === 'from' ? `${given}:00Z` : name === 'to' ? `${given}:59Z` : given);
+                    }
+                    if (state.region) search.query.set('region', state.region);
+                    sessionSearch = search;
+                }
+                search.query.set('offset', search.shown);
+
+                const root = document.getElementById('sessions');
+                const total = document.getElementById('find-total');
+                const moreButton = document.getElementById('find-more');
+                moreButton.disabled = true;
+                const r = await consoleFetch(`/console/api/sessions?${search.query}`);
+                moreButton.disabled = false;
+                // Another search was made while this one was being read.
+                if (search !== sessionSearch) return;
+                if (!r.ok || !Array.isArray(r.body?.sessions)) {
+                    total.textContent = '';
+                    moreButton.hidden = true;
+                    root.innerHTML = `<div class="oz-empty">${esc(r.body?.message || 'The sessions could not be read.')}</div>`;
+                    return;
+                }
+
+                const { sessions, controllers, since } = r.body;
+                const all = r.body.total;
+                search.shown += sessions.length;
+                total.textContent = all ? `${count(all)} session${all === 1 ? '' : 's'} by ${count(controllers)} controller${controllers === 1 ? '' : 's'}, newest first` : '';
+                const nodes = sessions.map(sessionNode).join('');
+                if (more) root.insertAdjacentHTML('beforeend', nodes);
+                else root.innerHTML = nodes || `<div class="oz-empty">No sessions found.${since ? ` Recording began ${esc(stamp(since))}.` : ''}</div>`;
+                moreButton.hidden = sessions.length === 0 || search.shown >= all;
+            }
+
+            setPeriod(24);
+            findForm.addEventListener('submit', e => { e.preventDefault(); findSessions(); });
+            findForm.addEventListener('click', e => {
+                const hours = e.target.dataset?.hours;
+                if (hours !== undefined) { setPeriod(Number(hours)); findSessions(); }
+            });
+            document.getElementById('find-clear').addEventListener('click', () => { findForm.reset(); setPeriod(24); findSessions(); });
+            document.getElementById('find-more').addEventListener('click', () => findSessions(true));
 
             // ---------------------------------------------------------------------------------
             // Divisions: the code each division's public stats are served under.
@@ -1485,6 +1619,7 @@
                 // The embedded map follows without reloading; see map.blade.php.
                 document.getElementById('map').contentWindow?.postMessage({ type: 'oz-regions', regions: region ? [region] : [] }, window.location.origin);
                 renderAllScoped();
+                if (sessionSearch) findSessions();
             }
 
             // VATSIM's datafeed (public, cross-origin, refreshed every 15 s), for names by CID.

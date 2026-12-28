@@ -412,6 +412,28 @@ class ConsoleTest extends TestCase
             && $request->hasHeader('Authorization', 'Bearer console-token-0123456789abcdef'));
     }
 
+    public function test_past_sessions_are_searched_with_only_view_console(): void
+    {
+        Http::fake(['*/api/v1/admin/sessions*' => Http::response(['total' => 0, 'controllers' => 0, 'since' => null, 'sessions' => []])]);
+
+        $this->getJson('/console/api/sessions')->assertStatus(401);
+        $this->actingAs($this->member('send console messages'))->getJson('/console/api/sessions')->assertForbidden();
+        Http::assertNothingSent();
+
+        $viewer = $this->member('view console');
+        $this->actingAs($viewer)->getJson('/console/api/sessions?'.http_build_query([
+            'from' => '2026-12-20T08:00:00Z', 'to' => '2026-12-20T10:00:59Z', 'position' => 'GUN', 'type' => 'APP/DEP', 'who' => '', 'offset' => 0,
+        ]))->assertOk()->assertJsonPath('total', 0);
+        Http::assertSent(fn (Request $request) => str_starts_with($request->url(), 'https://api.example.test/api/v1/admin/sessions?')
+            && $request->data() == ['from' => '2026-12-20T08:00:00Z', 'to' => '2026-12-20T10:00:59Z', 'position' => 'GUN', 'type' => 'APP/DEP', 'offset' => '0']);
+
+        foreach (['from=soon', 'from=2026-12-21T00:00:00Z&to=2026-12-20T00:00:00Z', 'type=X', 'region=mars', 'plugin=maybe'] as $bad) {
+            $this->actingAs($viewer)->getJson('/console/api/sessions?'.$bad)->assertStatus(422);
+        }
+        $this->actingAs($viewer)->getJson('/console/api/sessions?to=2026-12-20T00:00:00Z')->assertOk();
+        $this->actingAs($viewer)->get('/console')->assertOk()->assertSee('data-tab="sessions"', false);
+    }
+
     public function test_the_console_has_a_tas_section(): void
     {
         Http::fake(['api.example.test/*' => Http::response([])]);
