@@ -1,0 +1,4 @@
+{{-- The whole OzServer logo, for a dark ground: the mark (partials/mark) with the name beside it, as in
+     public/images/logo/ozserver-logo-on-dark.png. The homepage's opening ends exactly on this, so its sizes are also in
+     public/js/home-intro.js. --}}
+<svg viewBox="-14 -14 160.6 28" role="img" aria-label="OzServer"><g transform="translate(-16 -16)"><path d="M5.43 22.86A12.6 12.6 0 0 1 22.86 5.43" fill="none" stroke="#EEF2FB" stroke-width="2.8" stroke-linecap="round"/><path d="M26.57 9.14A12.6 12.6 0 0 1 9.14 26.57" fill="none" stroke="#5B8CFF" stroke-width="2.8" stroke-linecap="round"/><path transform="translate(16 16) scale(0.56)" d="M0-4C0-4 12-12 4 0C4 0 12 12 0 4C0 4-12 12-4 0C-4 0-12-12 0-4Z" fill="#EEF2FB"/></g><text x="22.1" y="10.44" fill="#EEF2FB" style="font: 600 29.4px Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -.294px">OzServer</text></svg>

@@ -107,9 +107,8 @@
 
             .pitch { margin-block: auto; padding-block: 32px 44px; max-width: min(540px, 38vw); pointer-events: none; }
             .pitch > * { pointer-events: auto; }
-            .hero-mark { width: clamp(104px, 9vw, 148px); margin-bottom: clamp(22px, 2.2vw, 34px); }
-            /* The ring stops 2 units short of its 32-unit box: moved over to line up with the words. */
-            .hero-mark svg { display: block; width: 100%; height: auto; margin-left: -6.25%; overflow: visible; }
+            .hero-mark { width: clamp(250px, 23vw, 360px); margin-bottom: clamp(22px, 2.2vw, 34px); }
+            .hero-mark svg { display: block; width: 100%; height: auto; overflow: visible; }
             .pitch h1 { font-size: clamp(40px, 4.6vw, 72px); line-height: 1; letter-spacing: -.038em; }
             .pitch p { margin-top: 22px; font-size: clamp(17px, 1.3vw, 19px); line-height: 1.5; color: #C3CBDD; max-width: 29em; }
             .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
@@ -253,7 +252,7 @@
                 .hero-inner { min-height: 0; order: 1; }
                 .chart-box { position: relative; right: auto; width: 100%; max-width: 760px; margin: 0 auto; aspect-ratio: 850 / 760; order: 2; }
                 .pitch { padding-block: 20px 28px; max-width: 34em; }
-                .hero-mark { width: 84px; margin-bottom: 20px; }
+                .hero-mark { width: 220px; margin-bottom: 20px; }
                 .pitch h1 { font-size: clamp(38px, 8vw, 60px); }
                 .rail-inner { gap: 12px 28px; }
                 .live { flex-basis: 100%; }
@@ -286,6 +285,7 @@
                 .btn, .frame, .frame.shown { transition: none; }
             }
         </style>
+        @include('partials.home-intro')
     </head>
     <body>
         @include('partials.flash')
@@ -328,7 +328,7 @@
                     </nav>
 
                     <div class="pitch">
-                        <div class="hero-mark" aria-hidden="true">@include('partials.mark')</div>
+                        <div class="hero-mark">@include('partials.logo')</div>
                         <h1>Every sector, accounted for.</h1>
                         <p>OzServer keeps one live record of who is working which sector across VATSIM Australia. Sectors, aircraft and arrival sequences move between controllers inside vatSys.</p>
                         <div class="cta">
@@ -380,7 +380,7 @@
                     <ul class="points">
                         <li><h3>Take airspace the way you already control</h3><p>Log on, or press Transmit on a VSCS line. If nobody holds the sector, it is yours straight away.</p></li>
                         <li><h3>Ask for airspace someone else holds</h3><p>A request goes to the controller working it. Nothing changes hands until they accept.</p></li>
-                        <li><h3>Aircraft go with the airspace</h3><p>When a sector changes hands, the aircraft its old owner was working inside it are handed to the new owner automatically.</p></li>
+                        <li><h3>Aircraft go with the airspace</h3><p>When an enroute sector changes hands, the aircraft its old owner was working inside it are handed to the new owner automatically.</p></li>
                     </ul>
                 </div>
             </section>
@@ -425,7 +425,7 @@
                     <ol class="steps">
                         <li><h3>Log on</h3><p>Connect as you normally would. Your position's sectors become yours. If someone is covering them, they get one request for the lot.</p></li>
                         <li><h3>Extend by transmitting</h3><p>A sub-sector's line claims that sector. A primary's line claims its whole group. Switching a line to Idle gives the sector back.</p></li>
-                        <li><h3>Log off</h3><p>Your sectors are released. If your connection drops instead, they are kept for you for two minutes so you can come straight back.</p></li>
+                        <li><h3>Log off</h3><p>Your sectors are released. If your connection drops instead, they are kept for you for five minutes so you can come straight back.</p></li>
                     </ol>
                 </div>
             </section>

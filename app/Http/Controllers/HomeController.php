@@ -31,13 +31,13 @@ class HomeController extends Controller
         [
             'file' => 'incoming-request.png', 'tab' => 'Answer a request', 'caption' => 'Release Sector Jurisdiction',
             'title' => 'Hand over with one press',
-            'text' => 'A request for your airspace appears under Release Sector Jurisdiction, and the sector it covers is shaded yellow on your scope. Accept hands over the sector and the aircraft in it.',
+            'text' => 'A request for your airspace appears under Release Sector Jurisdiction, and the sector it covers is shaded yellow on your scope. Accept hands over the sector, and with an enroute sector the aircraft in it.',
             'alt' => 'The Sectors window with a request from ML-ELW_CTR for Eildon Weir selected, and Accept and Reject buttons.',
         ],
         [
             'file' => 'take-sectors-disconnected.png', 'tab' => 'Cover a dropped controller', 'caption' => 'A controller who dropped',
             'title' => 'A crash does not close the airspace',
-            'text' => 'When a controller disconnects without releasing, their sectors are kept for two minutes. You are told whose they are and until when, and can take them now if traffic needs it.',
+            'text' => 'When a controller disconnects without releasing, their sectors are kept for five minutes. You are told whose they are and until when, and can take them now if traffic needs it.',
             'alt' => 'The Sectors held for a disconnected controller prompt, with Take Sectors and Leave buttons.',
         ],
         [
@@ -49,8 +49,8 @@ class HomeController extends Controller
         [
             'file' => 'update-window.png', 'tab' => 'Updates', 'caption' => 'OzServer update',
             'title' => 'It keeps itself current',
-            'text' => 'New versions download in the background. Restart applies one, and your frequencies, sectors and aircraft tags are kept for when you reconnect.',
-            'alt' => 'The OzServer update window with its Restart button.',
+            'text' => 'New versions download in the background, and you are asked whether to restart vatSys now. Your frequencies, sectors and aircraft tags are kept for when you reconnect.',
+            'alt' => 'The OzServer update window, asking whether to restart vatSys now, with Yes and No buttons.',
         ],
     ];
 

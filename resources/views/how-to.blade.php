@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>How to use OzServer | OzServer</title>
         @include('partials.icons')
-        <meta name="description" content="A controller's guide to the OzServer vatSys plugin: claiming and handing over sectors, requests, tags, disconnects and the Arrival List.">
+        <meta name="description" content="A controller's guide to the OzServer vatSys plugin: claiming and handing over sectors, requests, handoffs, departures, the VSCS, disconnects and the Arrival List.">
         @include('partials.fonts')
         <style>
             /* The guide, in the homepage's own terms: the night band across the top, then a plain
@@ -188,7 +188,7 @@
         <section class="oz-intro">
             <div class="wrap">
                 <h1>How to use OzServer</h1>
-                <p>Everything you need to control with the OzServer plugin for vatSys: how to take airspace, hand it over, deal with requests, and what happens when someone disconnects.</p>
+                <p>Everything you need to control with the OzServer plugin for vatSys: how to take airspace and hand it over, where your handoffs and departures go, and what happens when someone disconnects.</p>
             </div>
         </section>
 
@@ -210,11 +210,19 @@
                         <li><a href="#requesting">Asking for a sector</a></li>
                         <li><a href="#answering">Answering a request</a></li>
                         <li><a href="#releasing">Releasing sectors</a></li>
-                        <li><a href="#extension-limits">Extension limits</a></li>
+                        <li><a href="#extending">What you can extend onto</a></li>
+                    </ul>
+                    <h4>VSCS</h4>
+                    <ul>
+                        <li><a href="#tma-lines">Approach and departure lines</a></li>
+                        <li><a href="#extended-lines">Calling an extended sector</a></li>
                     </ul>
                     <h4>Traffic</h4>
                     <ul>
                         <li><a href="#tags">Aircraft and tags</a></li>
+                        <li><a href="#handoff-window">The Handoff window</a></li>
+                        <li><a href="#departures">Departures</a></li>
+                        <li><a href="#tas">The TAS alert</a></li>
                         <li><a href="#arrival-list">Arrival List</a></li>
                         <li><a href="#atis">ATIS</a></li>
                     </ul>
@@ -222,11 +230,14 @@
                     <ul>
                         <li><a href="#no-plugin">Controllers without OzServer</a></li>
                         <li><a href="#disconnects">Disconnects and reconnects</a></li>
-                        <li><a href="#roles">Observers, FMP and SweatBox</a></li>
+                        <li><a href="#roles">Observers, FMP and relief</a></li>
+                        <li><a href="#sweatbox">SweatBox</a></li>
                     </ul>
                     <h4>Help</h4>
                     <ul>
+                        <li><a href="#website">On this website</a></li>
                         <li><a href="#updates">Updates</a></li>
+                        <li><a href="#announcements">Announcements</a></li>
                         <li><a href="#disabling">Turning OzServer off</a></li>
                         <li><a href="#troubleshooting">Troubleshooting</a></li>
                     </ul>
@@ -242,21 +253,23 @@
                     <ul>
                         <li><b>Taking airspace</b> works the way you already control: log on, or transmit on a VSCS line.</li>
                         <li><b>Airspace someone else holds</b> is asked for with a request. Nothing changes hands until the controller working it accepts.</li>
-                        <li><b>Aircraft go with the airspace.</b> When a sector changes hands, the aircraft its old owner was working inside it are handed to the new owner automatically.</li>
+                        <li><b>Enroute aircraft go with the airspace.</b> When an enroute sector changes hands, the aircraft its old owner was working inside it go to the new owner automatically.</li>
+                        <li><b>Handoffs go to whoever has the sector</b>, even when they're extending onto it.</li>
                     </ul>
-                    <p>Keeping everyone in step is handled by the server. You don't need to do anything to stay in sync.</p>
+                    <p>You don't need to do anything to stay in sync. This guide covers version 0.5.5 of the plugin.</p>
                 </section>
 
                 <section id="installing" class="oz-doc">
                     <p class="oz-kicker">Getting started</p>
                     <h2>Installing</h2>
-                    <p>You need vatSys with an Australian or Pacific profile. Install OzServer once, in one place only.</p>
+                    <p>You need vatSys with an Australian or Pacific profile. Install OzServer once per profile, in one place only.</p>
                     <h3>With the vatSys Launcher (recommended)</h3>
                     <ol>
                         <li>Close vatSys.</li>
                         <li>In the vatSys Launcher, open <b>Plugins</b>, choose <code>OzSystems/OzServer-Plugin</code>, pick your profile (not <b>All</b>) and press <b>Install</b>.</li>
                         <li>Start vatSys.</li>
                     </ol>
+                    <p>If you installed OzServer by hand before, delete that copy first.</p>
                     <h3>By hand</h3>
                     <ol>
                         <li>Download <code>OzServerPlugin-v&lt;version&gt;.zip</code> from the <a href="https://github.com/OzSystems/OzServer-Plugin/releases/latest" class="ui">latest release</a>.</li>
@@ -264,32 +277,40 @@
                         <li>Restart vatSys.</li>
                     </ol>
                     <div class="oz-note">If Windows has blocked the download, right-click the zip, choose <b>Properties</b> and tick <b>Unblock</b> before unzipping it.</div>
+                    <p>There's nothing to configure, and you only install it once. After that it <a href="#updates">updates itself</a>.</p>
                 </section>
 
                 <section id="menus" class="oz-doc">
                     <p class="oz-kicker">Getting started</p>
                     <h2>Where to find it</h2>
-                    <p>Once OzServer is loaded, vatSys's menus gain three entries:</p>
+                    <p>OzServer adds these entries to vatSys's menus:</p>
                     <table class="oz-table">
                         <thead><tr><th>Menu</th><th>What it does</th></tr></thead>
                         <tbody>
-                            <tr><td><span class="ui">Settings</span> &rarr; <span class="ui">Sectors</span></td><td>Opens the OzServer Sectors window. It replaces vatSys's own <span class="ui">Sectors...</span> window while OzServer is running.</td></tr>
-                            <tr><td><span class="ui">Info</span> &rarr; <span class="ui">OzServer How-To</span></td><td>Opens this guide inside vatSys. Before version 0.3.3 it was a button in the menu bar.</td></tr>
+                            <tr><td><span class="ui">Settings</span> &rarr; <span class="ui">Sectors</span></td><td>Opens the OzServer <a href="#sectors-window">Sectors window</a>, in place of vatSys's own. With Eurocat UI installed, its <b>Airspace</b> button opens it too.</td></tr>
+                            <tr><td><span class="ui">Info</span> &rarr; <span class="ui">OzServer How-To</span></td><td>Opens this guide inside vatSys.</td></tr>
                             <tr><td><span class="ui">Tools</span> &rarr; <span class="ui">Disable OzServer</span></td><td>Switches OzServer off for the rest of the session. See <a href="#disabling">Turning OzServer off</a>.</td></tr>
+                            <tr><td><span class="ui">Tools</span> &rarr; <span class="ui">SELCAL Debug</span></td><td>Shows how a SELCAL code is checked and which tones will be sent. vatSys's own SELCAL window also accepts SELCAL32 codes while OzServer is running.</td></tr>
                         </tbody>
                     </table>
-                    {!! $shot('menu-bar.png', 'The vatSys menu bar with Info opened to show the OzServer How-To entry, and Settings opened to show the Sectors entry.') !!}
+                    {!! $shot('menu-settings.png', 'Sectors in the Settings menu, where vatSys\'s own Sectors entry was.') !!}
+                    {!! $shot('menu-info.png', 'OzServer How-To at the end of the Info menu.') !!}
                 </section>
 
                 <section id="logging-on" class="oz-doc">
                     <p class="oz-kicker">Getting started</p>
                     <h2>Logging on</h2>
                     <p>Connect as you normally would. When you log on as a position, its sectors become yours.</p>
+                    <h3>If someone is covering your position</h3>
+                    <p>A window lists the sectors they have and asks if you want them:</p>
+                    {!! $shot('own-position-prompt.png', 'Logging on to Benalla while Gundagai is covering it.') !!}
                     <ul>
-                        <li><b>Someone is covering your position</b> (extending onto it). Your vatSys sends them one request for all of it. Your position moves to you, with its aircraft, once they accept.</li>
-                        <li><b>A controller without OzServer is covering your position.</b> Your own position is still yours straight away. Coordinate the handover with them on voice or text.</li>
+                        <li><span class="ui">Request Sectors</span> asks for all of them at once. Pressing <b>Transmit</b> on any of them does the same. They move to you once the other controller accepts.</li>
+                        <li><span class="ui">No</span> leaves them where they are. To be asked again, press <b>Transmit</b> on your own position's line.</li>
                     </ul>
-                    <div class="oz-note">Once you're logged on, your own position is never released by accident. Only disconnecting gives it up.</div>
+                    <p>The window stays open until you answer it.</p>
+                    <p>If the controller covering you <b>isn't using OzServer</b>, your position is yours straight away. Coordinate the handover with them by voice or text.</p>
+                    <div class="oz-note">Once you hold your own position, changing its VSCS line never releases it.</div>
                 </section>
 
                 <!-- ================= Sectors ================= -->
@@ -304,41 +325,48 @@
                     <p>If nobody holds the airspace, it's yours straight away. If someone does, you're asked whether to send them a request. See <a href="#requesting">Asking for a sector</a>.</p>
                     <h3>Letting go</h3>
                     <ul>
-                        <li>Switching a line to <b>Idle</b> releases its sector for everyone else.</li>
-                        <li>Leaving it on <b>Receive</b> keeps the sector. You're still listening, so the airspace and its aircraft stay yours.</li>
-                        <li>Your own logged-on position is never released from the VSCS panel.</li>
+                        <li><b>Idle</b> releases the sector for everyone else.</li>
+                        <li><b>Receive</b> keeps it. You're still listening, so the airspace and its aircraft stay yours.</li>
+                        <li>A sub-sector stays yours while you hold the sector above it, even with its own line on Idle. To give it away, drop it in the <a href="#sectors-window">Sectors window</a>.</li>
                     </ul>
-                    <p>OzServer also tidies your VSCS panel. Lines for sub-sectors you now work through their primary's frequency are removed, unless you're transmitting on them or someone else holds them.</p>
+                    <h3>Lines that change by themselves</h3>
+                    <ul>
+                        <li>When you gain another enroute position, its line is added and put on Transmit. An enroute controller isn't put on Transmit on approach lines, or the other way round.</li>
+                        <li>Lines for enroute sub-sectors you now work on their primary's frequency are removed, unless you're transmitting on them or someone else holds them.</li>
+                    </ul>
                 </section>
 
                 <section id="sectors-window" class="oz-doc">
                     <p class="oz-kicker">Sectors</p>
                     <h2>The Sectors window</h2>
-                    <p>Open it from <span class="ui">Settings</span> &rarr; <span class="ui">Sectors</span>. It shows what you own, what you're about to change, and the rest of the airspace.</p>
-                    {!! $shot('sectors-window.png', 'The OzServer Sectors window: Owned on the left, Planned Changes in the middle, and Available / Controlled on the right.') !!}
+                    <p>Open it from <span class="ui">Settings</span> &rarr; <span class="ui">Sectors</span>. It shows what you own, what you're about to change, and the rest of the airspace. The title bar shows your OzServer version and the network you're on.</p>
+                    {!! $shot('sectors-window.png', 'Benalla\'s sectors on the left, planned changes in the middle, and the sectors nobody holds on the right.') !!}
                     <table class="oz-table">
                         <thead><tr><th>Part of the window</th><th>Shows</th></tr></thead>
                         <tbody>
-                            <tr><td><span class="ui">Owned</span></td><td>The sectors OzServer has as yours. A sector that bundles others is marked <code>*</code>, with its sub-sectors listed under it.</td></tr>
-                            <tr><td><span class="ui">Planned Changes</span></td><td>Your requests, other controllers' requests to you, and sectors you're about to drop. Details below.</td></tr>
-                            <tr><td><span class="ui">Available</span> / <span class="ui">Controlled</span></td><td>Toggle between the sectors nobody holds and the sectors other controllers hold (with their callsign).</td></tr>
+                            <tr><td><span class="ui">Owned</span></td><td>Your sectors, with sub-sectors listed under their primary.</td></tr>
+                            <tr><td><span class="ui">Planned Changes</span></td><td>Your requests, other controllers' requests to you, and sectors you're about to drop.</td></tr>
+                            <tr><td><span class="ui">Available</span></td><td>Sectors nobody holds.</td></tr>
+                            <tr><td><span class="ui">Controlled</span></td><td>Sectors other controllers hold, with who has them.</td></tr>
                         </tbody>
                     </table>
-                    <p>Sectors are grouped under <b>Flow</b>, <b>Centre</b>, <b>Approach</b>, <b>Tower</b> and <b>Other</b>. Click a row with a <code>&gt;</code> beside it to open or close it.</p>
+                    <p>Sectors are grouped under <b>Flow</b>, <b>Centre</b>, <b>Approach</b>, <b>Tower</b> and <b>Other</b>. Click a row with a <code>&gt;</code> beside it to open it. Hover over a name that's cut off to read all of it.</p>
+                    {!! $shot('sectors-window-controlled.png', 'Controlled: Mungo has Yarrowee, Oxley and Griffith. Huon is worked without the plugin.') !!}
                     <h3>Making a change</h3>
                     <ol>
-                        <li>Select a sector in <span class="ui">Available</span> or <span class="ui">Controlled</span> and press <span class="ui">&lt;&lt;</span> to add it. Or select one in <span class="ui">Owned</span> and press <span class="ui">&gt;&gt;</span> to drop it.</li>
-                        <li>The change appears under <span class="ui">Planned Changes</span>. Nothing has been sent yet.</li>
+                        <li>Select a sector in <span class="ui">Available</span> or <span class="ui">Controlled</span> to add it, or in <span class="ui">Owned</span> to drop it.</li>
+                        <li>Press the arrow button in the middle. The change appears under <span class="ui">Planned Changes</span> in yellow. Nothing has been sent yet.</li>
                         <li>Press <span class="ui">Apply Changes</span>. Free sectors are claimed, dropped sectors are released, and anything someone else holds is sent to them as a request. <span class="ui">Cancel</span> throws the planned changes away.</li>
                     </ol>
-                    <h3>Planned Changes, and the colours on your scope</h3>
-                    <p>While the window is open, the airspace in each list is shaded on your scope in its colour:</p>
+                    {!! $shot('planned-changes.png', 'Ready to apply: ask Mungo for Yarrowee, and drop Eildon Weir.') !!}
+                    <h3>The colours on your scope</h3>
+                    <p>While the window is open, the airspace under each heading is shaded on your scope in its colour:</p>
                     <table class="oz-table">
                         <thead><tr><th>Heading</th><th>Means</th></tr></thead>
                         <tbody>
                             <tr><td><i class="oz-swatch" style="background:var(--outgoing)"></i><span class="ui">Request Sector Jurisdiction</span></td><td>Sectors you're asking for, or about to ask for. Light green.</td></tr>
                             <tr><td><i class="oz-swatch" style="background:var(--incoming)"></i><span class="ui">Release Sector Jurisdiction</span></td><td>Sectors other controllers are asking you for. Yellow.</td></tr>
-                            <tr><td><i class="oz-swatch" style="background:var(--releasing)"></i><span class="ui">Drop Sectors</span></td><td>Sectors you're about to give up when you press <span class="ui">Apply Changes</span>. Red.</td></tr>
+                            <tr><td><i class="oz-swatch" style="background:var(--releasing)"></i><span class="ui">Drop Sectors</span></td><td>Sectors you'll give up when you press <span class="ui">Apply Changes</span>. Red.</td></tr>
                         </tbody>
                     </table>
                 </section>
@@ -346,13 +374,14 @@
                 <section id="requesting" class="oz-doc">
                     <p class="oz-kicker">Sectors</p>
                     <h2>Asking for a sector</h2>
-                    <p>When you transmit on, or add, airspace that someone else holds, a <b>Request sector</b> prompt shows what's owned and by whom.</p>
-                    {!! $shot('request-prompt.png', 'The Request sector prompt after transmitting on a sector another controller holds.') !!}
+                    <p>When you transmit on airspace someone else holds, you're shown who has it and asked whether to send a request.</p>
+                    {!! $shot('request-prompt.png', 'Pressing Transmit on Yarrowee while Mungo holds it.') !!}
                     <ul>
-                        <li><span class="ui">Accept</span> sends them a request for it.</li>
+                        <li><span class="ui">Accept</span> sends them a request.</li>
                         <li><span class="ui">Reject</span> sends nothing. Any part of the airspace that was free is yours either way.</li>
                     </ul>
-                    <p>Your request waits under <span class="ui">Request Sector Jurisdiction</span> until they answer. If they reject it, you're told. To withdraw it, select it and press <span class="ui">Cancel Request</span>.</p>
+                    <p>Your line stays on Transmit whichever you choose. In the Sectors window, a sector you add from <span class="ui">Controlled</span> is requested when you press <span class="ui">Apply Changes</span>.</p>
+                    <p>Your request waits under <span class="ui">Request Sector Jurisdiction</span> until they answer, and you're told if they reject it. To withdraw it, select it and press <span class="ui">Cancel Request</span>.</p>
                     <div class="oz-note">OzServer never sends a request without you agreeing to it first.</div>
                 </section>
 
@@ -361,17 +390,15 @@
                     <h2>Answering a request</h2>
                     <p>When another controller asks for your airspace:</p>
                     <ul>
-                        <li>a tone plays;</li>
-                        <li>the <span class="ui">Settings</span> menu flashes, and <span class="ui">Sectors</span> shows a count, such as <code>[1]</code>;</li>
-                        <li>the Sectors window opens, with the requested airspace shaded <i class="oz-swatch" style="background:var(--incoming)"></i>yellow on your scope.</li>
+                        <li>a tone plays in your headset;</li>
+                        <li>the <span class="ui">Settings</span> menu flashes, and <span class="ui">Sectors</span> shows a count;</li>
+                        <li>the Sectors window opens with the request selected, and the airspace is shaded <i class="oz-swatch" style="background:var(--incoming)"></i>yellow on your scope.</li>
                     </ul>
-                    <p>Answer it when you're ready. Nothing is put over your traffic.</p>
-                    {!! $shot('incoming-request.png', 'An incoming request selected under Release Sector Jurisdiction, with Accept and Reject below it.') !!}
-                    <ol>
-                        <li>Select the request under <span class="ui">Release Sector Jurisdiction</span>. To answer every request at once, select the heading itself.</li>
-                        <li>Press <span class="ui">Accept</span> to hand the airspace over, or <span class="ui">Reject</span> to keep it.</li>
-                    </ol>
-                    <p>Accepting hands over the sector <b>and the aircraft you're working inside it</b>. Coordinate anything that needs saying first, just as you would for a normal handoff.</p>
+                    {!! $shot('incoming-request.png', 'ML-ELW_CTR asking Benalla for Eildon Weir.') !!}
+                    <p>Press <span class="ui">Accept</span> to hand the airspace over, or <span class="ui">Reject</span> to keep it. To answer several requests at once, select the <span class="ui">Release Sector Jurisdiction</span> heading first.</p>
+                    <p>There's no hurry. If you close the window, the count stays in the menu until you answer:</p>
+                    {!! $shot('menu-settings-request.png', 'One request waiting.') !!}
+                    <div class="oz-note">Accepting hands over an enroute sector <b>and the aircraft you're working inside it</b>. Coordinate anything that needs saying first. Aircraft in an approach sector stay with you until you hand each one off.</div>
                 </section>
 
                 <section id="releasing" class="oz-doc">
@@ -380,69 +407,139 @@
                     <p>To give up airspace you no longer want, either:</p>
                     <ul>
                         <li>switch its VSCS line to <b>Idle</b>, or</li>
-                        <li>in the Sectors window, select it under <span class="ui">Owned</span>, press <span class="ui">&gt;&gt;</span>, then <span class="ui">Apply Changes</span>.</li>
+                        <li>in the Sectors window, select it under <span class="ui">Owned</span>, press the arrow button, then <span class="ui">Apply Changes</span>.</li>
                     </ul>
                     <p>The sector is then free for another controller to take.</p>
                     <div class="oz-note warn">Releasing airspace doesn't hand its aircraft to anyone. Hand them off before you release it, as usual.</div>
                 </section>
 
-                <section id="extension-limits" class="oz-doc">
+                <section id="extending" class="oz-doc">
                     <p class="oz-kicker">Sectors</p>
-                    <h2>Extension limits</h2>
-                    <p>OzServer applies VATPAC's ATS Policy on enroute extensions:</p>
-                    <table class="oz-table">
-                        <thead><tr><th>Your hours</th><th>You can work</th></tr></thead>
-                        <tbody>
-                            <tr><td>Under 150 hours at C1 and above</td><td>Your own position plus <b>4</b> enroute sectors</td></tr>
-                            <tr><td>150 hours or more at C1 and above</td><td>Your own position plus <b>6</b> enroute sectors</td></tr>
-                        </tbody>
-                    </table>
-                    <p>Going past your limit (by transmitting, from the Sectors window, or by request) shows a <b>Maximum sectors reached</b> notice, and the extra sector isn't added. Nothing you already hold is taken away. Logging on, reconnecting and accepting a handover are never limited.</p>
+                    <h2>What you can extend onto</h2>
+                    <p>OzServer doesn't limit how many enroute sectors you extend onto. VATPAC's own rules on extending still apply.</p>
+                    <p><b>HF and VHF can't be mixed.</b> They can't be cross-coupled, so a VHF position can't open an HF sector such as Brisbane Radio, or the other way round. You're told if you try, and nothing is added. HF sectors are released in the Sectors window, not from the VSCS.</p>
+                </section>
+
+                <!-- ================= VSCS ================= -->
+                <section id="tma-lines" class="oz-doc">
+                    <p class="oz-kicker">VSCS</p>
+                    <h2>Approach and departure lines</h2>
+                    <p>Log on to an approach or departure position and the rest of that TMA's lines are added to your VSCS under your own. They start idle, so nothing is claimed.</p>
+                    {!! $shot('vscs-tma-lines.png', 'Logged on as ML_DEP: 118.9 is on Transmit, with Melbourne\'s other lines added below it.') !!}
+                    <p>Press <b>Transmit</b> on one to take that sector, or to ask for it if someone else has it.</p>
+                    <div class="oz-note">vatSys has room for eight lines, so Sydney's leave out <code>SY-D_APP</code> and <code>SY-DE_APP</code>.</div>
+                </section>
+
+                <section id="extended-lines" class="oz-doc">
+                    <p class="oz-kicker">VSCS</p>
+                    <h2>Calling an extended sector</h2>
+                    <p>When an enroute controller is extending, each sector they have gets its own hotline and coldline on the <span class="ui">Coord</span> page, with who has it underneath in brackets. You don't need to remember who is covering what.</p>
+                    {!! $shot('vscs-extended.png', 'Gundagai is extending onto Benalla, Mungo and Huon. Any button marked (GUN) calls Gundagai.') !!}
+                    <ul>
+                        <li>Pressing one calls the controller who has the sector. Only the button you pressed lights up.</li>
+                        <li>When they call you, their own position's button lights up.</li>
+                    </ul>
+                    <div class="oz-note">These buttons are on vatSys's own VSCS only. If you use the VSCS Extension, show the default VSCS window from it to see them.</div>
                 </section>
 
                 <!-- ================= Traffic ================= -->
                 <section id="tags" class="oz-doc">
                     <p class="oz-kicker">Traffic</p>
                     <h2>Aircraft and tags</h2>
+                    <h3>When a sector changes hands</h3>
                     <ul>
-                        <li><b>Tags follow sectors.</b> When a sector changes hands, the aircraft its old owner was working inside it arrive under the new owner's jurisdiction. Their cleared level, scratchpad and label data come with them.</li>
-                        <li><b>Preview before you take it.</b> While a sector is planned or requested, the aircraft that would come with it are drawn as ghost jurisdiction on your scope.</li>
-                        <li><b>Normal handoffs are unchanged.</b> Handing an aircraft to the next sector works exactly as it does in vatSys.</li>
-                        <li><b>Everyone sees the same flight data.</b> Flight plans, positions and label data for the aircraft you're working are shared, so other scopes and the live map agree with yours.</li>
-                        <li><b>Coupling help.</b> If vatSys won't couple an activated flight plan to its radar track, OzServer does it for you.</li>
+                        <li><b>Enroute sectors:</b> the aircraft the old owner was working inside it arrive under the new owner's jurisdiction, without flashing. Their cleared level, scratchpad and label data come too.</li>
+                        <li><b>Approach and departure sectors:</b> aircraft stay with the controller who has them until each one is handed off.</li>
+                    </ul>
+                    <p>While you're planning or requesting an enroute sector, the aircraft that would come with it are drawn as ghost jurisdiction on your scope.</p>
+                    <h3>What everyone sees</h3>
+                    <p>For aircraft you're tracking, other controllers see your cleared level, scratchpad, global ops, SAR time and off-track deviations, even if they logged on after you set them.</p>
+                    <h3>What OzServer does for you</h3>
+                    <ul>
+                        <li><b>Inbound IFR flights are activated.</b> A flight coming in from uncontrolled airspace is activated within about 150 NM of the first held sector on its route. The pilot hasn't been told their code, so <b>give it to them on first contact</b>. VFR flights, and flights departing inside or below your airspace, are left for you to activate.</li>
+                        <li><b>Coupling.</b> If vatSys won't couple an activated flight plan to its radar track, OzServer does.</li>
+                        <li><b>Pilots who drop out.</b> If a pilot you're tracking disconnects and is back within 5 minutes, you get the tag back.</li>
+                    </ul>
+                </section>
+
+                <section id="handoff-window" class="oz-doc">
+                    <p class="oz-kicker">Traffic</p>
+                    <h2>The Handoff window</h2>
+                    <p>OzServer's Handoff window opens wherever vatSys's would: the strip's controller field, the label menu, the Flight Plan window and the handoff key. Pick the <b>sector</b> the aircraft is going into, and it goes to whoever has it.</p>
+                    {!! $shot('handoff-window.png', 'Inverell is next, and Isa is extending onto it. Pressing Enter hands the aircraft to BN-ISA_CTR.') !!}
+                    <ul>
+                        <li>The next sector on the route is already pressed in. Press <b>Enter</b> to hand off to it.</li>
+                        <li>The line at the bottom says where the aircraft will go. Hover over any sector to see who has it.</li>
+                        <li>Sectors nobody holds, and your own, are greyed out after the others.</li>
+                        <li>A sub-sector worked by the same controller as its primary is greyed out too. Pressing it still hands off to them.</li>
+                        <li><span class="ui">Other</span> and <span class="ui">None</span> work as they do in vatSys.</li>
+                    </ul>
+                    <p>The other controller sees a normal handoff and accepts it as usual.</p>
+                </section>
+
+                <section id="departures" class="oz-doc">
+                    <p class="oz-kicker">Traffic</p>
+                    <h2>Departures</h2>
+                    <p>Before a flight takes off, OzServer works out who its departures controller is. As it gets airborne, the tag goes to them.</p>
+                    <ul>
+                        <li><b>If that's you,</b> the tag is yours as it takes off. It doesn't flash, and there's nothing to accept.</li>
+                        <li><b>If it isn't you,</b> you aren't offered it.</li>
+                    </ul>
+                    <p>OzServer chooses in this order:</p>
+                    <ol>
+                        <li>The departure frequency on the flight's <b>OzStrips</b> strip. Change the frequency on the strip and the departure follows it.</li>
+                        <li>With no frequency on the strip, the one OzStrips would fill in for that aerodrome.</li>
+                        <li>If nobody has that frequency, or only enroute is online, whoever owns the TMA above the aerodrome.</li>
+                    </ol>
+                    <div class="oz-note">This needs OzStrips installed. Without it, if the aerodrome has no autofill file, or if nobody holds the airspace, departures work as they always have in vatSys. If the departures controller isn't using OzServer, the tag may come to you first and is then handed on.</div>
+                </section>
+
+                <section id="tas" class="oz-doc">
+                    <p class="oz-kicker">Traffic</p>
+                    <h2>The TAS alert</h2>
+                    <p><code>TAS</code> in a label, where <code>RAM</code> normally shows, means a flight you're tracking has passed two waypoints more than two minutes early or late. The TAS in its flight plan is probably wrong. Check it with the pilot and correct the flight plan.</p>
+                    <ul>
+                        <li>It makes no sound. Click it to acknowledge it, and click again to remove it.</li>
+                        <li>Legs flown on a direct, on a heading, off route, holding, or more than 4,000 ft from the RFL don't count.</li>
                     </ul>
                 </section>
 
                 <section id="arrival-list" class="oz-doc">
                     <p class="oz-kicker">Traffic</p>
                     <h2>Arrival List</h2>
-                    <p>The Arrival List (for example <code>A:YSSY List</code>) is shared. Every controller sees the same flights in the same order: every departed flight inbound, with its landing time, type and global ops.</p>
-                    {!! $shot('arrival-list.png', 'The shared Arrival List for YSSY, with the viewer and FMP badges above the list.') !!}
+                    <p>Open an Arrival List (for example <code>A:YSSY List</code>) as you always have. It's now shared: every controller sees the same departed flights inbound, in the same order, with their landing time, type and global ops.</p>
+                    {!! $shot('arrival-list.png', 'Sydney\'s arrivals. Flights above the blue bar aren\'t in the sequence yet.') !!}
                     <ul>
-                        <li><b>Reordering:</b> anyone can reorder the list, unless the airport's FMP (<code>SY_FMP</code> for YSSY) is online. Then only the FMP can.</li>
-                        <li><b>Badges above the list</b> show how many controllers have it open (hover over it to see who) and whether the FMP is online.</li>
-                        <li><b>Global ops</b> can be edited from the list by any controller, up to 15 characters.</li>
+                        <li><b>Reordering:</b> drag a flight to move it. Drag it below the bar to put it in the sequence, or above to take it out. If the airport's FMP (<code>SY_FMP</code> for YSSY) is online, only they can reorder.</li>
+                        <li><b>Badges:</b> how many controllers have the list open (hover to see who), and whether the FMP is online.</li>
+                        <li><b>Global ops:</b> click to edit, up to 15 characters. Any controller can.</li>
+                        <li><b>Callsign:</b> click it for the aircraft menu.</li>
                     </ul>
                 </section>
 
                 <section id="atis" class="oz-doc">
                     <p class="oz-kicker">Traffic</p>
                     <h2>ATIS</h2>
-                    <p>There's nothing to do. Your ATIS, whether vatSys's own or one broadcast through ATIS Plugin, is published as it changes and shown on the <a href="/live-map" target="_blank" rel="noopener">live map</a>. This happens on the live network only, never on SweatBox.</p>
+                    <p>There's nothing to do. Your ATIS, whether vatSys's own or one broadcast through ATIS Plugin, is published as it changes and shown on the <a href="/live-map" target="_blank" rel="noopener">live map</a>.</p>
                 </section>
 
                 <!-- ================= Other controllers ================= -->
                 <section id="no-plugin" class="oz-doc">
                     <p class="oz-kicker">Other controllers</p>
                     <h2>Controllers without OzServer</h2>
-                    <p>A controller connected without the plugin still holds their airspace. That includes their position, what their controller info says they cover (for example "Extending MUN, GUN"), and the sectors their frequencies stand for.</p>
+                    <p>A controller connected without the plugin still holds their airspace: their position, what their controller info says they cover (for example "Extending MUN, GUN"), and the sectors their frequencies stand for. Those sectors show under <span class="ui">Controlled</span>, marked <b>no plugin</b>.</p>
+                    <p>They can't see or answer a request, so <b>coordinate by voice or text</b> and hand off tags yourself.</p>
+                    <h3>Giving them their sectors</h3>
+                    <p>If one logs on and you have their sectors, a window asks which to give them:</p>
+                    {!! $shot('give-sectors.png', 'ML_APP has logged on without OzServer. Everything ticked goes to them.') !!}
                     <ul>
-                        <li>Their sectors show under <span class="ui">Controlled</span>, marked <b>no plugin</b>, and are tinted light orange on the live map.</li>
-                        <li>They can't answer a request, so <b>coordinate on voice or text</b>. Tag handoffs with them are manual, as in plain vatSys.</li>
-                        <li>Once they've handed a sector to you, or logged off, transmit on it or add it in the Sectors window. You'll be asked whether to take it: choose <span class="ui">Take Sectors</span>.</li>
+                        <li>Everything starts ticked. Untick any you want to keep, then press <span class="ui">Give Sectors</span>. Your VSCS goes to Receive on the ones you give.</li>
+                        <li><span class="ui">Keep All</span> changes nothing.</li>
                     </ul>
-                    {!! $shot('take-sectors.png', 'The Take Sectors / Leave prompt for airspace held by a controller without OzServer.') !!}
-                    <div class="oz-note warn">Only take their airspace once they've handed it over or logged off. OzServer doesn't check this, so it's up to you.</div>
+                    <h3>Taking a sector from them</h3>
+                    <p>Once they've handed a sector to you or logged off, transmit on it or add it in the Sectors window, then choose <span class="ui">Take Sectors</span>.</p>
+                    {!! $shot('take-sectors.png', 'Taking Huon from a controller who isn\'t using OzServer.') !!}
+                    <div class="oz-note warn">OzServer can't check that they've handed it over, so it's up to you.</div>
                 </section>
 
                 <section id="disconnects" class="oz-doc">
@@ -452,47 +549,86 @@
                         <thead><tr><th>What happened</th><th>What happens to the airspace</th></tr></thead>
                         <tbody>
                             <tr><td>You closed vatSys or pressed <b>Disconnect</b></td><td>Your sectors are released straight away. Your tags are left with nobody.</td></tr>
-                            <tr><td>vatSys crashed or your connection dropped</td><td>Your sectors are kept for you for <b>2 minutes</b>, unless someone else takes them.</td></tr>
-                            <tr><td>You reconnected within 2 minutes</td><td>Your sectors, VSCS transmit lines, tags and traffic come back, except anything someone has taken since.</td></tr>
-                            <tr><td>Someone logged on as your position within 2 minutes</td><td>They take over your position and your tags inside it. Sectors you were extending onto, and their tags, aren't included.</td></tr>
-                            <tr><td>2 minutes passed</td><td>Your sectors go to whoever covers the position above, or become available.</td></tr>
+                            <tr><td>vatSys crashed or your connection dropped</td><td>Your sectors are kept for you for <b>5 minutes</b>, unless someone else takes them.</td></tr>
+                            <tr><td>You reconnected within 5 minutes</td><td>Your sectors, VSCS lines, tags and traffic come back, except anything someone has taken since.</td></tr>
+                            <tr><td>Someone logged on as your position within 2 minutes</td><td>They take over your position and your tags inside it. Sectors you were extending onto aren't included.</td></tr>
+                            <tr><td>5 minutes passed</td><td>Your sectors go to whoever covers the position above, or become available. Your tags are left with nobody.</td></tr>
                         </tbody>
                     </table>
+                    <h3>Getting your sectors back</h3>
+                    <p>If someone has your sectors when you reconnect within 5 minutes, one window lists them all, extensions included. Press <span class="ui">Request Sectors</span>, or <b>Transmit</b> on any of them, and each holder gets a single request to accept.</p>
+                    {!! $shot('held-before-prompt.png', 'BN_APP reconnecting after Inverell was given their sectors.') !!}
+                    <h3>When someone else's sectors come to you</h3>
+                    <p>If a controller goes offline and their sectors pass to you, you're told who left and what you now have. Their aircraft aren't yours yet, so pick them up yourself.</p>
+                    {!! $shot('sectors-passed.png', 'BN_APP has gone offline, and their sectors have come to the controller above.') !!}
                     <h3>Covering for a controller who dropped</h3>
-                    <p>While a dropped controller's airspace is being kept for them, you can still take it if needed. When you transmit on it or add it, you're told whose it is and how long it's kept for. Choose <span class="ui">Take Sectors</span> to take it now, or <span class="ui">Leave</span> to give them the chance to come back.</p>
-                    <div class="oz-note">An untracked tag is still shown on everyone's scope, but it's never pulled into anyone's jurisdiction by itself. Whoever now holds the airspace picks it up.</div>
+                    <p>You can take a dropped controller's airspace while it's being kept for them. Transmit on it or add it, and you're told whose it is and how long it's kept. <span class="ui">Take Sectors</span> takes it now. <span class="ui">Leave</span> gives them the chance to come back.</p>
+                    {!! $shot('take-sectors-disconnected.png', 'Gundagai dropped out a minute ago.') !!}
+                    <div class="oz-note">A tag left with nobody still shows on everyone's scope, but nobody is given it automatically. Whoever has the airspace picks it up.</div>
                 </section>
 
                 <section id="roles" class="oz-doc">
                     <p class="oz-kicker">Other controllers</p>
-                    <h2>Observers, FMP and SweatBox</h2>
+                    <h2>Observers, FMP and relief</h2>
                     <ul>
-                        <li><b>Observers</b> never claim anything. You see the airspace of the controller you're watching, live.</li>
-                        <li><b>Flow (FMP) positions</b> have labels for aircraft outside their jurisdiction hidden automatically, and relief cover is marked as such for the controller handing over.</li>
-                        <li><b>Live and SweatBox are kept apart.</b> The live network, SweatBox-1 and SweatBox-2 each have their own sector ownership, so training never touches live airspace.</li>
-                        <li><b>Messages from the OzServer team</b> occasionally appear in a popup, for example to ask about a problem you've reported. Reply from the popup if it asks you to.</li>
+                        <li><b>Observers</b> never claim anything. You see the airspace of the controller you're watching.</li>
+                        <li><b>FMP positions</b> have the labels of aircraft outside their jurisdiction hidden. FMP can take enroute or TMA airspace only as short relief, by request.</li>
+                        <li><b>Relief callsigns</b> count as the position itself. Logging on as <code>ML__APP</code> gives you ML_APP's sectors, and aircraft for ML_APP come to you.</li>
+                        <li><b>Instructors</b> (<code>SY_I_APP</code>) aren't given any sectors when they log on, so the trainee keeps theirs. Take or request sectors from the Sectors window if you need them.</li>
                     </ul>
                 </section>
 
+                <section id="sweatbox" class="oz-doc">
+                    <p class="oz-kicker">Other controllers</p>
+                    <h2>SweatBox</h2>
+                    <p>On a SweatBox, OzServer handles <b>sector ownership only</b>: claiming, requesting and handing over sectors, the Sectors window and the VSCS. Flight plans, tags, the ATIS and Arrival Lists are vatSys's own.</p>
+                    <p>The live network, SweatBox 1 and SweatBox 2 each have their own sectors, so training never touches live airspace.</p>
+                </section>
+
                 <!-- ================= Help ================= -->
+                <section id="website" class="oz-doc">
+                    <p class="oz-kicker">Help</p>
+                    <h2>On this website</h2>
+                    <ul>
+                        <li><a href="/live-map">Live map</a>: who has which sector right now, their traffic, and ATIS. Sectors held on OzServer are blue, and those held without the plugin are light orange.</li>
+                        <li><a href="/records">Event records</a>: play back past events and see who controlled which airspace.</li>
+                        <li><a href="/my-stats">My stats</a>: your own connections and hours. Log in to see it. Only you can.</li>
+                    </ul>
+                </section>
+
                 <section id="updates" class="oz-doc">
                     <p class="oz-kicker">Help</p>
                     <h2>Updates</h2>
-                    <p>OzServer keeps itself up to date. It checks when vatSys opens and every few minutes after that, and never interrupts a session.</p>
-                    <p>When a new version has been downloaded, an <b>OzServer update</b> window tells you. Press <span class="ui">Restart</span> to close and reopen vatSys with the new version. Your frequencies, sectors and tags are restored when you reconnect. Or close the window and the update applies the next time you start vatSys.</p>
-                    {!! $shot('update-window.png', 'The OzServer update window with its Restart button.') !!}
+                    <p>OzServer checks for a new version when vatSys opens, and every 5 minutes after that.</p>
+                    <p><b>As vatSys starts,</b> a new version is installed for you. A window says which version you now have, and there's nothing to do.</p>
+                    {!! $shot('update-applied-window.png', 'Updated while vatSys was starting.') !!}
+                    <p><b>While you're controlling,</b> a new version is downloaded and you're asked whether to restart:</p>
+                    {!! $shot('update-window.png', 'A new version came out during the session.') !!}
+                    <ul>
+                        <li><span class="ui">Yes</span> closes vatSys and opens it again. Your frequencies, sectors and tags come back when you reconnect within 5 minutes.</li>
+                        <li><span class="ui">No</span> closes the window. The update applies the next time you start vatSys.</li>
+                    </ul>
+                </section>
+
+                <section id="announcements" class="oz-doc">
+                    <p class="oz-kicker">Help</p>
+                    <h2>Announcements</h2>
+                    <p>The OzServer team can send a message to your vatSys, for example before a restart or to ask about a problem. It pops up with a sound. If there's a <span class="ui">Reply</span> button, you can answer from there.</p>
+                    {!! $shot('developer-message.png', 'An announcement you can reply to.') !!}
                 </section>
 
                 <section id="disabling" class="oz-doc">
                     <p class="oz-kicker">Help</p>
                     <h2>Turning OzServer off</h2>
-                    <p>If something is going wrong mid-session, <span class="ui">Tools</span> &rarr; <span class="ui">Disable OzServer</span> puts you back on plain vatSys straight away:</p>
+                    <p>If something is going wrong mid-session, <span class="ui">Tools</span> &rarr; <span class="ui">Disable OzServer</span> puts you back on plain vatSys. It asks first:</p>
+                    {!! $shot('disable-prompt.png', 'Nothing happens until you press Disable.') !!}
                     <ul>
-                        <li>your sectors are released;</li>
-                        <li>OzServer stops changing anything in vatSys;</li>
-                        <li>vatSys's own <span class="ui">Sectors...</span> window comes back.</li>
+                        <li>Your sectors are released.</li>
+                        <li>OzServer stops changing anything in vatSys.</li>
+                        <li>vatSys's own <span class="ui">Sectors...</span>, Handoff and Arrival List windows come back.</li>
                     </ul>
                     <p>It lasts until you restart vatSys.</p>
+                    {!! $shot('menu-tools.png', 'Disable OzServer, near the end of the Tools menu.') !!}
                 </section>
 
                 <section id="troubleshooting" class="oz-doc">
@@ -501,10 +637,12 @@
                     <table class="oz-table">
                         <thead><tr><th>Problem</th><th>Try</th></tr></thead>
                         <tbody>
-                            <tr><td>No <span class="ui">Sectors</span> entry under Settings</td><td>Check the plugin is in your profile's <code>Plugins\OzServer-Plugin</code> folder and isn't blocked by Windows. Then restart vatSys.</td></tr>
+                            <tr><td>No OzServer entries in the menus</td><td>Check the plugin is in your profile's <code>Plugins\OzServer-Plugin</code> folder and isn't blocked by Windows. Then restart vatSys.</td></tr>
                             <tr><td>"Installed more than once" in the Errors window</td><td>vatSys found two copies and is using one. Close vatSys, delete the copy the message says is ignored, and restart.</td></tr>
-                            <tr><td>Sectors aren't syncing</td><td>Check you're connected to the live network or a SweatBox server, and that OzServer hasn't been disabled this session. Look in the Errors window for a connection message.</td></tr>
+                            <tr><td>Sectors aren't syncing</td><td>Check you're connected to the live network or a SweatBox, and that OzServer hasn't been disabled this session. Look in the Errors window for a connection message.</td></tr>
                             <tr><td>A sector you expected is taken</td><td>Switch to <span class="ui">Controlled</span> in the Sectors window to see who holds it, then send a request.</td></tr>
+                            <tr><td>A sector is greyed out in the Handoff window</td><td>Nobody holds it, it's yours, or it's worked under its primary. Hover over it to see which.</td></tr>
+                            <tr><td>Extended sectors aren't on the VSCS</td><td>They're on vatSys's own VSCS, on the <span class="ui">Coord</span> page. The VSCS Extension's window doesn't show them.</td></tr>
                             <tr><td>Anything badly wrong mid-session</td><td><span class="ui">Tools</span> &rarr; <span class="ui">Disable OzServer</span>.</td></tr>
                         </tbody>
                     </table>
