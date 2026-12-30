@@ -5,7 +5,10 @@ namespace App\Providers;
 use App\Services\OzSystems\MemberProvider;
 use App\Services\OzSystems\Members;
 use App\Models\User;
+use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,6 +28,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // /up, which the status page checks each minute, also fails when the database does
+        Event::listen(DiagnosingHealth::class, function () {
+            DB::select('select 1');
+        });
+
         // Signed-in members are found in the copy of OzSystems' accounts, not a users table
         Auth::provider('ozsystems', fn () => new MemberProvider);
 
